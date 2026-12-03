@@ -4,6 +4,7 @@ One line per scheduled run, written by the morning publish checker (Thursday and
 
 | Run | Week | Verdict | GitHub commit | Live site "updated" | Ledger sheet | Notes |
 |---|---|---|---|---|---|---|
+| Wed Dec 2, 2026 6:45 PM | 13 | PUBLISHED | 6:47 PM (19eea6d) | not verifiable | Cyrus Pick Ledger - 2026 W13 (Wed Dec 02), 6:49 PM | GitHub "updated" is Wed Dec 2, 6:46 PM CT. The checker could not fetch the live site from its sandbox. |
 | Sat Nov 28, 2026 6:45 PM | 12 | PUBLISHED | 6:48 PM (f946eee) | not verifiable | Cyrus Pick Ledger - 2026 W12 (Sat Nov 28), 6:50 PM | First clean Saturday run; GitHub "updated" is Sat Nov 28, 6:47 PM CT. The checker could not fetch the live site from its sandbox. |
 | Fri Nov 27, 2026 6:45 PM | 12 | PUBLISHED | 6:47 PM (0fee178) | not verifiable | Cyrus Pick Ledger - 2026 W12 (Fri Nov 27), 6:50 PM | GitHub "updated" is Fri Nov 27, 6:46 PM CT. The checker could not fetch the live site from its sandbox. |
 | Wed Nov 25, 2026 6:45 PM | 12 | PUBLISHED | 6:48 PM (7da1530) | not verifiable | Cyrus Pick Ledger - 2026 W12 (Wed Nov 25), 6:50 PM | GitHub "updated" is Wed Nov 25, 6:47 PM CT. The checker could not fetch the live site from its sandbox. |
