@@ -427,6 +427,11 @@ def explain_qb(r):
         take += " " + (_sentence(f"there is a case for the {side} ({Pt[0]}), but at {ch}% it is not enough of an edge to publish") if Pt else _sentence(f"at {ch}% there is not enough of an edge either way to publish"))
     ln = _lineup(r)
     if ln: take += " " + ln
+    if r.tier in ("STRONG", "MODERATE", "SLIGHT"):
+        # close on the verdict, never on the catch: say why the call stands
+        word = {"STRONG": "a Strong call", "MODERATE": "a solid Moderate call", "SLIGHT": "a lean worth noting"}[r.tier]
+        edge = (f"{_an(abs(gap))} {abs(gap):.0f}-yard edge to the {side} is a real edge" if abs(gap) >= 10 else f"the projection and the matchup both point to the {side}")
+        take += " " + _sentence(f"bottom line: even with the objections, Cyrus still likes the {side} {r.line} on {r.qb} at {ch}%, {word}: {edge}, and that is what the number is built on")
     return dict(verdict=VERDICT[r.tier], summary=summary, take=take, pros=[_sentence(t) for t in P], cons=[_sentence(t) for t in C], history=history, lineup=ln)
 
 def explain_rb(r):
@@ -492,6 +497,11 @@ def explain_rb(r):
     tier = r.tier if ch >= 0.5 else "PASS"
     ln = _lineup(r)
     if ln: take += " " + ln
+    if r.tier in ("STRONG", "MODERATE"):
+        # close on the verdict, never on the catch: say why the call stands
+        word = {"STRONG": "a Strong call", "MODERATE": "a solid Moderate call"}[r.tier]
+        carry = (f"the scoring rate carries it ({tdw}) and the goal-line work is his" if rate >= 0.6 else ("the team is expected to score and he gets the goal-line work" if imp >= 22 else "the goal-line work is his"))
+        take += " " + _sentence(f"bottom line: even with that, Cyrus still sees {r.rb} as {word} at {pct}%: {carry}")
     return dict(verdict=VERDICT[tier], summary=summary, take=take, pros=[_sentence(t) for t in P], cons=[_sentence(t) for t in C], history=history, lineup=ln)
 
 def web(out, meta, T, B, rec=None):
