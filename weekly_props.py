@@ -291,6 +291,20 @@ def game(r):
 def rb_card(out):
     B = pd.read_csv(f"{out}/rb.csv", dtype={"fair_odds": str, "vs_opp": str, "lineup": str}).fillna({"flags": "", "vs_opp": "", "lineup": ""})
     B["tier"] = np.where(B.chance >= 0.70, "STRONG", np.where(B.chance >= 0.60, "MODERATE", "SLIGHT"))
+    # market anytime-TD price at logging time (td_lines.csv: player,price in American odds), recorded from 2026 Week 16 on;
+    # the price is for the record and value only: tiers and chances do not use it
+    B["price"] = np.nan; B["value"] = np.nan
+    tdp = f"{out}/td_lines.csv"
+    if os.path.exists(tdp) and os.path.getsize(tdp) > 0:
+        T = pd.read_csv(tdp)
+        if len(T) and {"player", "price"} <= set(T.columns):
+            T["key"] = T.player.astype(str).str.lower().str.replace(r"[^a-z]", "", regex=True)
+            T = T.dropna(subset=["price"]).drop_duplicates("key")
+            pm = dict(zip(T.key, pd.to_numeric(T.price, errors="coerce")))
+            B["key"] = B.rb.str.lower().str.replace(r"[^a-z]", "", regex=True)
+            B["price"] = B.key.map(pm)
+            B["value"] = [round(p * prof(pr) - (1 - p), 3) if not pd.isna(pr) else np.nan for p, pr in zip(B.chance, B.price)]
+            B = B.drop(columns="key")
     return B
 
 
@@ -524,8 +538,8 @@ def web(out, meta, T, B, rec=None):
         if not r.team: continue
         e = explain_qb(r)
         players.append(dict(name=r.qb, pos="QB", team=r.team, opp=r.opp, opp_name=TEAM.get(r.opp, r.opp), game=game(r), kickoff=r.kickoff, tier=r.tier,
-                            projection=(int(r.proj) if not pd.isna(r.proj) else None), line=(float(r.line) if not pd.isna(r.line) else None),
-                            side=(r.side.capitalize() if isinstance(r.side, str) else None), chance=(int(round(r.chance * 100)) if not pd.isna(r.chance) else None), **e))
+                            projection=(int(r.proj) if not pd.isna(r.proj) else None), line=(float(getattr(r, "line", np.nan)) if not pd.isna(getattr(r, "line", np.nan)) else None),
+                            side=(r.side.capitalize() if isinstance(getattr(r, "side", None), str) else None), chance=(int(round(r.chance * 100)) if not pd.isna(r.chance) else None), **e))
     for r in B.itertuples():
         e = explain_rb(r)
         players.append(dict(name=r.rb, pos="RB", team=r.team, opp=r.opp, opp_name=TEAM.get(r.opp, r.opp), game=game(r), kickoff=r.kickoff, tier=(r.tier if r.chance >= 0.5 else "PASS"),
@@ -565,7 +579,7 @@ def summarize(L, season):
         dd = d[d.result != "VOID"]
         if not len(dd) and not len(d): continue
         w = int((dd.result == "WIN").sum()); l = int((dd.result == "LOSS").sum())
-        u = dd.units.map(num).sum() if mk == "QB YDS" else None
+        u = dd.units.map(num).sum() if dd.units.map(num).notna().any() else None
         rows.append(dict(market=mk, tier=tier, picks=len(dd), wins=w, losses=l, voids=int((d.result == "VOID").sum()),
                          win_pct=(w / len(dd) if len(dd) else 0.0), expected_pct=(dd.chance.map(num).mean() if len(dd) else 0.0),
                          units=(round(float(u), 2) if u is not None else None)))
@@ -602,7 +616,9 @@ def grade(out, ledger_path):
             L.loc[i, ["stat", "result", "units"]] = ["", "VOID", "0"]; n += 1
             done.append(f"Wk {wk} {r.market} {r.tier}: {r.player} {r.pick} -> did not play (VOID)"); continue
         if r.market == "RB TD":
-            tds = int(m.td.sum()); L.loc[i, ["stat", "result", "units"]] = [str(tds), "WIN" if tds >= 1 else "LOSS", ""]
+            tds = int(m.td.sum()); won = tds >= 1
+            u = (f"{prof(float(r.price)) if won else -1:.3f}" if str(r.price).strip() not in ("", "nan") else "")
+            L.loc[i, ["stat", "result", "units"]] = [str(tds), "WIN" if won else "LOSS", u]
             done.append(f"Wk {wk} {r.market} {r.tier}: {r.player} {r.pick} -> {tds} TD ({'WIN' if tds >= 1 else 'LOSS'})")
         else:
             yds = float(m.passing_yards.sum()); line = float(r.line)
@@ -635,7 +651,8 @@ def log(out, ledger_path):
     for r in B[B.chance >= 0.50].head(12).itertuples():
         if not future(r.kickoff_iso): continue
         new.append(dict(market="RB TD", tier=r.tier, player=r.rb, team=r.team, opp=r.opp, kickoff=r.kickoff, kickoff_iso=r.kickoff_iso,
-                        pick="Anytime TD", line="", price="", fair_odds=str(r.fair_odds), chance=str(r.chance), value="", lineup=(r.lineup if isinstance(r.lineup, str) else "")))
+                        pick="Anytime TD", line="", price=("" if pd.isna(r.price) else str(int(r.price))), fair_odds=str(r.fair_odds), chance=str(r.chance),
+                        value=("" if pd.isna(r.value) else f"{r.value:+.2f}"), lineup=(r.lineup if isinstance(r.lineup, str) else "")))
     for d in new:
         d.update(season=str(season), week=str(week), official=("1" if week >= START_WEEK else "0"), logged_ct=stamp, stat="", result="", units="")
     L = pd.concat([L, pd.DataFrame(new, columns=LEDGER_COLS)], ignore_index=True)
