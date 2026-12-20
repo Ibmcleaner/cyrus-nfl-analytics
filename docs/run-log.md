@@ -4,6 +4,7 @@ One line per scheduled run, written by the morning publish checker (Thursday and
 
 | Run | Week | Verdict | GitHub commit | Live site "updated" | Ledger sheet | Notes |
 |---|---|---|---|---|---|---|
+| Sat Dec 19, 2026 6:45 PM | 15 | PUBLISHED | 6:47 PM (0076e70) | not verifiable | Cyrus Pick Ledger - 2026 W15 (Sat Dec 19), 6:47 PM | GitHub "updated" is Sat Dec 19, 6:46 PM CT. The checker could not fetch the live site from its sandbox. Commit message used "Dec 19 CT", so chronicle.py labels this run manual. |
 | Fri Dec 18, 2026 6:45 PM | 15 | PUBLISHED | 6:47 PM (c42653a) | not verifiable | Cyrus Pick Ledger - 2026 W15 (Fri Dec 18), 6:47 PM | GitHub "updated" is Fri Dec 18, 6:46 PM CT. The checker could not fetch the live site from its sandbox. Commit message used "Dec 18 CT", so chronicle.py labels this run manual. |
 | Wed Dec 16, 2026 6:45 PM | 15 | PUBLISHED | 6:48 PM (9297e55) | not verifiable | Cyrus Pick Ledger - 2026 W15 (Wed Dec 16), 6:49 PM | GitHub "updated" is Wed Dec 16, 6:47 PM CT. The checker could not fetch the live site from its sandbox. Commit message used "Dec 16 CT" instead of "2026-12-16 CT", so chronicle.py labels this run manual. |
 | Sat Dec 12, 2026 6:45 PM | 14 | PUBLISHED | 6:47 PM (9b274c7) | not verifiable | Cyrus Pick Ledger - 2026 W14 (Sat Dec 12), 6:47 PM | GitHub "updated" is Sat Dec 12, 6:46 PM CT. The checker could not fetch the live site from its sandbox. Commit message used "Dec 12 CT" instead of "2026-12-12 CT", so chronicle.py labels this run manual. |
